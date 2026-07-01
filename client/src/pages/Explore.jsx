@@ -15,7 +15,7 @@ const Explore = () => {
     description: "",
     location: "",
     country: "",
-    image: "",
+    images: [],
     category: "City",
   });
   const [error, setError] = useState("");
@@ -47,6 +47,43 @@ const Explore = () => {
     fetchPlaces();
   }, [search, category]);
 
+  const handleFileChange = (e) => {
+    const files = Array.from(e.target.files);
+    
+    if (formData.images.length + files.length > 3) {
+      setError("You can upload at most 3 images.");
+      return;
+    }
+
+    setError("");
+    
+    files.forEach((file) => {
+      if (file.size > 2 * 1024 * 1024) {
+        setError(`File "${file.name}" is too large. Max size is 2MB.`);
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormData((prev) => ({
+          ...prev,
+          images: [...prev.images, reader.result],
+        }));
+      };
+      reader.onerror = () => {
+        setError("Failed to read image file.");
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const removeImage = (indexToRemove) => {
+    setFormData((prev) => ({
+      ...prev,
+      images: prev.images.filter((_, index) => index !== indexToRemove),
+    }));
+  };
+
   // Submit place as a request — admin must approve before it goes live
   const handleAddPlace = async (e) => {
     e.preventDefault();
@@ -64,7 +101,7 @@ const Explore = () => {
         description: "",
         location: "",
         country: "",
-        image: "",
+        images: [],
         category: "City",
       });
       setShowAddForm(false);
@@ -241,14 +278,59 @@ const Explore = () => {
                 />
               </div>
 
-              <div className="form-group">
-                <label>Image URL (optional)</label>
+              <div className="form-group" style={{ gridColumn: "span 2" }}>
+                <label>Upload Photos (Max 3, Max 2MB each)</label>
                 <input
-                  type="text"
-                  placeholder="https://example.com/image.jpg"
-                  value={formData.image}
-                  onChange={(e) => setFormData({ ...formData, image: e.target.value })}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={handleFileChange}
+                  disabled={formData.images.length >= 3}
+                  style={{
+                    padding: "10px",
+                    border: "1px dashed #ddd",
+                    borderRadius: "8px",
+                    width: "100%",
+                    cursor: formData.images.length >= 3 ? "not-allowed" : "pointer",
+                  }}
                 />
+                
+                {formData.images.length > 0 && (
+                  <div style={{ display: "flex", gap: "12px", marginTop: "12px", flexWrap: "wrap" }}>
+                    {formData.images.map((img, idx) => (
+                      <div key={idx} style={{ position: "relative", width: "80px", height: "80px" }}>
+                        <img
+                          src={img}
+                          alt={`preview-${idx}`}
+                          style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "8px", border: "1px solid #ddd" }}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeImage(idx)}
+                          style={{
+                            position: "absolute",
+                            top: "-6px",
+                            right: "-6px",
+                            background: "#e74c3c",
+                            color: "white",
+                            border: "none",
+                            borderRadius: "50%",
+                            width: "20px",
+                            height: "20px",
+                            fontSize: "0.75rem",
+                            cursor: "pointer",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            boxShadow: "0 1px 4px rgba(0,0,0,0.3)"
+                          }}
+                        >
+                          &times;
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <button type="submit" className="btn-primary">

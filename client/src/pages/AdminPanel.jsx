@@ -74,7 +74,7 @@ const AdminPanel = () => {
       description: req.description,
       location: req.location,
       country: req.country,
-      image: req.image,
+      images: req.images || [],
       category: req.category,
       adminNote: req.adminNote || "",
     });
@@ -170,12 +170,49 @@ const AdminPanel = () => {
                       />
                     </div>
                     <div className="form-group">
-                      <label>Image URL</label>
-                      <input
-                        type="text"
-                        value={editForm.image}
-                        onChange={(e) => setEditForm({ ...editForm, image: e.target.value })}
-                      />
+                      <label>Uploaded Photos ({editForm.images ? editForm.images.length : 0})</label>
+                      {editForm.images && editForm.images.length > 0 ? (
+                        <div style={{ display: "flex", gap: "10px", marginTop: "8px", flexWrap: "wrap" }}>
+                          {editForm.images.map((img, idx) => (
+                            <div key={idx} style={{ position: "relative", width: "70px", height: "70px" }}>
+                              <img
+                                src={img}
+                                alt={`preview-${idx}`}
+                                style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "6px", border: "1px solid #ddd" }}
+                              />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditForm({
+                                    ...editForm,
+                                    images: editForm.images.filter((_, i) => i !== idx)
+                                  });
+                                }}
+                                style={{
+                                  position: "absolute",
+                                  top: "-4px",
+                                  right: "-4px",
+                                  background: "#e74c3c",
+                                  color: "white",
+                                  border: "none",
+                                  borderRadius: "50%",
+                                  width: "16px",
+                                  height: "16px",
+                                  fontSize: "0.65rem",
+                                  cursor: "pointer",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                }}
+                              >
+                                &times;
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p style={{ color: "#888", fontSize: "0.85rem", margin: "4px 0" }}>No photos uploaded</p>
+                      )}
                     </div>
                     <div className="form-group">
                       <label>Admin Note (shown to user)</label>
@@ -213,6 +250,18 @@ const AdminPanel = () => {
                         <p style={{ color: "#555", fontSize: "0.9rem", margin: "0 0 8px", lineHeight: "1.5" }}>
                           {req.description}
                         </p>
+                        {req.images && req.images.length > 0 && (
+                          <div style={{ display: "flex", gap: "10px", margin: "12px 0", flexWrap: "wrap" }}>
+                            {req.images.map((img, idx) => (
+                              <img
+                                key={idx}
+                                src={img}
+                                alt={`sub-${idx}`}
+                                style={{ width: "90px", height: "70px", objectFit: "cover", borderRadius: "8px", border: "1px solid #eee" }}
+                              />
+                            ))}
+                          </div>
+                        )}
                         {req.adminNote && (
                           <p style={{ color: "#777", fontSize: "0.85rem", fontStyle: "italic" }}>
                             Admin note: {req.adminNote}

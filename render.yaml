@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: travelnest
+    env: node
+    plan: free
+    buildCommand: npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false
+        description: "Your MongoDB connection string (e.g., mongodb+srv://...)"
+      - key: JWT_SECRET
+        generateValue: true

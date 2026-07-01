@@ -11,6 +11,7 @@ const PlaceDetail = () => {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [activeImage, setActiveImage] = useState("");
 
   const { id } = useParams();
   const { user, token } = useAuth();
@@ -23,8 +24,12 @@ const PlaceDetail = () => {
           axios.get(`/api/places/${id}`),
           axios.get(`/api/reviews/${id}`),
         ]);
-        setPlace(placeRes.data);
+        const placeData = placeRes.data;
+        setPlace(placeData);
         setReviews(reviewRes.data);
+        if (placeData.images && placeData.images.length > 0) {
+          setActiveImage(placeData.images[0]);
+        }
       } catch (error) {
         console.error("Error fetching place:", error);
       } finally {
@@ -85,18 +90,44 @@ const PlaceDetail = () => {
   return (
     <div style={{ maxWidth: "900px", margin: "0 auto", padding: "30px 20px" }}>
 
-      {/* Place Image */}
-      <img
-        src={place.image || "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900"}
-        alt={place.title}
-        style={{
-          width: "100%",
-          height: "380px",
-          objectFit: "cover",
-          borderRadius: "16px",
-          marginBottom: "24px",
-        }}
-      />
+      {/* Place Image Gallery */}
+      <div style={{ marginBottom: "24px" }}>
+        <img
+          src={activeImage || "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900"}
+          alt={place.title}
+          style={{
+            width: "100%",
+            height: "380px",
+            objectFit: "cover",
+            borderRadius: "16px",
+            marginBottom: "12px",
+            boxShadow: "0 4px 12px rgba(0,0,0,0.1)"
+          }}
+        />
+        
+        {place.images && place.images.length > 1 && (
+          <div style={{ display: "flex", gap: "10px", justifyContent: "center" }}>
+            {place.images.map((img, idx) => (
+              <img
+                key={idx}
+                src={img}
+                alt={`${place.title}-${idx}`}
+                onClick={() => setActiveImage(img)}
+                style={{
+                  width: "80px",
+                  height: "60px",
+                  objectFit: "cover",
+                  borderRadius: "8px",
+                  cursor: "pointer",
+                  border: activeImage === img ? "3px solid #e94560" : "1px solid #ddd",
+                  opacity: activeImage === img ? 1 : 0.7,
+                  transition: "all 0.2s"
+                }}
+              />
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Place Info */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>

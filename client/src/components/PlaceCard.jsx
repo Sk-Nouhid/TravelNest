@@ -4,7 +4,7 @@ const PlaceCard = ({ place }) => {
   return (
     <div className="card">
       <img
-        src={place.image || "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=500"}
+        src={(place.images && place.images.length > 0) ? place.images[0] : "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=500"}
         alt={place.title}
       />
       <div className="card-body">

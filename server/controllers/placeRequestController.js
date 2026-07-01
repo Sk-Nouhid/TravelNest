@@ -4,14 +4,14 @@ const Place = require("../models/Place");
 // User: Submit a new place request
 const submitPlaceRequest = async (req, res) => {
   try {
-    const { title, description, location, country, image, category } = req.body;
+    const { title, description, location, country, images, category } = req.body;
 
     const request = await PlaceRequest.create({
       title,
       description,
       location,
       country,
-      image,
+      images,
       category,
       submittedBy: req.user.id,
     });
@@ -72,7 +72,7 @@ const approveRequest = async (req, res) => {
       description = request.description,
       location = request.location,
       country = request.country,
-      image = request.image,
+      images = request.images,
       category = request.category,
       adminNote = "",
     } = req.body;
@@ -83,7 +83,7 @@ const approveRequest = async (req, res) => {
       description,
       location,
       country,
-      image,
+      images,
       category,
       createdBy: request.submittedBy,
     });
@@ -96,7 +96,7 @@ const approveRequest = async (req, res) => {
     request.description = description;
     request.location = location;
     request.country = country;
-    request.image = image;
+    request.images = images;
     request.category = category;
     await request.save();
 
@@ -151,7 +151,7 @@ const modifyRequest = async (req, res) => {
       return res.status(400).json({ message: "Only pending requests can be modified" });
     }
 
-    const allowedFields = ["title", "description", "location", "country", "image", "category", "adminNote"];
+    const allowedFields = ["title", "description", "location", "country", "images", "category", "adminNote"];
     allowedFields.forEach((field) => {
       if (req.body[field] !== undefined) {
         request[field] = req.body[field];

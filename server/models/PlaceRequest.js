@@ -6,7 +6,7 @@ const placeRequestSchema = new mongoose.Schema(
     description: { type: String, required: true },
     location: { type: String, required: true },
     country: { type: String, required: true },
-    image: { type: String, default: "" },
+    images: { type: [String], default: [] },
     category: {
       type: String,
       enum: ["Beach", "Mountain", "City", "Forest", "Desert", "Historical"],
